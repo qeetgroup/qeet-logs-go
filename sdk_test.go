@@ -120,7 +120,7 @@ func TestQueryHitsAPIHostAndDecodes(t *testing.T) {
 	c, apiCap, _ := testServers(t, http.StatusOK,
 		`{"columns":["service","level"],"count":1,"rows":[{"service":"api","level":"error"}]}`)
 
-	res, err := c.Query.Query(context.Background(), QueryParams{Q: `SELECT service, level FROM logs`, Limit: 10})
+	res, err := c.Query.Query(context.Background(), QueryParams{Q: `SELECT service, level FROM logs LIMIT 10`})
 	if err != nil {
 		t.Fatalf("Query: %v", err)
 	}

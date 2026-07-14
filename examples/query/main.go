@@ -20,8 +20,7 @@ func main() {
 	ctx := context.Background()
 
 	res, err := client.Query.Query(ctx, qeetlogs.QueryParams{
-		Q:     `SELECT id, timestamp, service, level, message FROM logs WHERE level="error" LIMIT 20`,
-		Limit: 20,
+		Q: `SELECT id, timestamp, service, level, message FROM logs WHERE level="error" LIMIT 20`,
 	})
 	if err != nil {
 		log.Fatal(err)

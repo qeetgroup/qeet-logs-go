@@ -3,45 +3,23 @@ package qeetlogs
 import (
 	"encoding/json"
 	"net/url"
-	"strconv"
 	"time"
 )
 
-// QueryParams controls a LogQL++ query.
+// QueryParams controls a LogQL++ query. Everything — time range, row limit, and
+// service/level filters — is expressed inside the LogQL++ statement itself
+// (`WHERE ts > …`, `LIMIT 100`, `WHERE service = '…'`); the query API reads only
+// `q` (and `format`, set by the CSV/NDJSON helpers).
 type QueryParams struct {
 	// Q is the LogQL++ statement, e.g.
-	// `SELECT service, count() FROM logs WHERE level="error" GROUP BY service`.
+	// `SELECT service, count() FROM logs WHERE level='error' GROUP BY service LIMIT 100`.
 	Q string
-	// From / To bound the time range (optional convenience params).
-	From time.Time
-	To   time.Time
-	// Limit caps rows returned (server default 100, max 1000).
-	Limit int
-	// Services filters by service (comma-separated).
-	Services string
-	// Level filters by severity.
-	Level string
 }
 
 func (p QueryParams) values() url.Values {
 	q := url.Values{}
 	if p.Q != "" {
 		q.Set("q", p.Q)
-	}
-	if !p.From.IsZero() {
-		q.Set("from", p.From.UTC().Format(time.RFC3339))
-	}
-	if !p.To.IsZero() {
-		q.Set("to", p.To.UTC().Format(time.RFC3339))
-	}
-	if p.Limit > 0 {
-		q.Set("limit", strconv.Itoa(p.Limit))
-	}
-	if p.Services != "" {
-		q.Set("services", p.Services)
-	}
-	if p.Level != "" {
-		q.Set("level", p.Level)
 	}
 	return q
 }
