@@ -79,6 +79,32 @@ type ShareResult struct {
 	Path  string `json:"path"`
 }
 
+// SuggestedDashboardPanel is one panel of a suggested dashboard.
+type SuggestedDashboardPanel struct {
+	ID          string `json:"id"`
+	Title       string `json:"title"`
+	Type        string `json:"type"` // timeseries|stat|bar|table
+	Query       string `json:"query"`
+	Description string `json:"description,omitempty"`
+}
+
+// SuggestedDashboard is a ranked, ready-to-save dashboard derived from activity.
+type SuggestedDashboard struct {
+	Name        string                    `json:"name"`
+	Description string                    `json:"description"`
+	Kind        string                    `json:"kind"`       // service-health|error-hotspots|traffic-overview|latency
+	Confidence  float64                   `json:"confidence"` // 0..1
+	Reason      string                    `json:"reason"`
+	Panels      []SuggestedDashboardPanel `json:"panels"`
+}
+
+// SuggestedDashboards is the response to Dashboards.Suggested.
+type SuggestedDashboards struct {
+	WindowSeconds int                  `json:"window_seconds"`
+	GeneratedAt   time.Time            `json:"generated_at"`
+	Suggestions   []SuggestedDashboard `json:"suggestions"`
+}
+
 // SavedSearch is a stored LogQL++ search.
 type SavedSearch struct {
 	ID        string     `json:"id,omitempty"`

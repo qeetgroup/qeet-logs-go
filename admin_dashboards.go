@@ -3,6 +3,7 @@ package qeetlogs
 import (
 	"context"
 	"net/url"
+	"strconv"
 
 	"github.com/qeetgroup/qeet-logs-go/internal/transport"
 )
@@ -50,5 +51,18 @@ func (s *DashboardsService) Delete(ctx context.Context, id string) error {
 func (s *DashboardsService) Share(ctx context.Context, id string) (*ShareResult, error) {
 	var out ShareResult
 	err := s.t.Post(ctx, "/v1/admin/dashboards/"+url.PathEscape(id)+"/share", nil, &out)
+	return &out, err
+}
+
+// Suggested returns ranked, ready-to-save dashboard suggestions derived from the
+// tenant's activity over the trailing window (seconds). Pass 0 for the server
+// default (3600s). Nothing is persisted — save one by passing it to Create.
+func (s *DashboardsService) Suggested(ctx context.Context, windowSeconds int) (*SuggestedDashboards, error) {
+	q := url.Values{}
+	if windowSeconds > 0 {
+		q.Set("window", strconv.Itoa(windowSeconds))
+	}
+	var out SuggestedDashboards
+	err := s.t.Get(ctx, "/v1/admin/dashboards/suggested", transport.RequestOptions{Query: q}, &out)
 	return &out, err
 }
